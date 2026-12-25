@@ -1,0 +1,10 @@
+.local/
+*.sqlite*
+*.key
+.venv/
+__pycache__/
+
+.env
+.env.*
+*.log
+preview.jpg

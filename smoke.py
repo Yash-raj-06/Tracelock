@@ -1,0 +1,28 @@
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    page=browser.new_page(viewport={'width':1440,'height':1040})
+    page.on('pageerror',lambda e:print(e))
+    page.goto(os.getenv('TL_URL','http://127.0.0.1:3000/'))
+    page.wait_for_selector('#cards .num',timeout=3000)
+    page.screenshot(path='dashboard.png',full_page=True)
+    page.click('#verify')
+    page.wait_for_selector('dialog[open]')
+    page.click('dialog button')
+    page.click('#more')
+    page.select_option('#flag','Redacted')
+    page.locator('tbody tr').first.click()
+    assert '[REDACTED]' in page.inner_text('dialog')
+    page.click('dialog button')
+    page.get_by_text('Tamper lab',exact=True).first.click()
+    for btn in page.locator('#modes button').all():
+        btn.click()
+        page.wait_for_timeout(150)
+        assert 'Integrity failure' in page.inner_text('#result')
+    page.screenshot(path='simulation.png')
+    page.get_by_text('Overview',exact=True).first.click()
+    page.set_viewport_size({'width':390,'height':844})
+    page.wait_for_timeout(200)
+    print(page.evaluate('document.body.scrollWidth'))
+    browser.close()

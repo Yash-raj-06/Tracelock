@@ -1,0 +1,22 @@
+{
+  "seed": 42,
+  "clean": 10000,
+  "interval": 500,
+  "batch": 100,
+  "trials": 3,
+  "secret_cases": [
+    "password field",
+    "nested key",
+    "bearer",
+    "private key",
+    "inline API key"
+  ],
+  "tamper": {
+    "edit": 5000,
+    "delete": 5000,
+    "insert": 10001,
+    "truncate": 10000
+  },
+  "drift_seconds": 60,
+  "silence_seconds": 3600
+}

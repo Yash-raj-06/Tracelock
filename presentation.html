@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceLock | Project presentation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090f19;color:white;font:clamp(16px,2vw,30px)/1.45 Arial,sans-serif}
+main{width:min(86%,1200px);margin:auto}header,footer{display:flex;justify-content:space-between;align-items:center;height:10vh;font:600 .7em monospace;letter-spacing:1px;color:#46e5bf}section{display:none;min-height:80vh;flex-direction:column;justify-content:center}section.active{display:flex}h1,h2{letter-spacing:-.045em;line-height:1.08;margin:0 0 .4em}h1{font-size:4em}h2{font-size:2.1em}em,b{font-style:normal;color:#46e5bf}p{max-width:37em;color:#b8c6dc;margin:.55em 0}img{max-height:61vh;max-width:100%;object-fit:contain;align-self:center}article{border-left:3px solid #43debe;padding:.4em 0 .4em 1em;margin:.5em 0;background:#111c2d}button{color:white;background:#1a293c;border:1px solid #37485d;border-radius:8px;padding:.6em 1em;font:inherit;cursor:pointer}button:disabled{opacity:.4}
+@media print{body{print-color-adjust:exact}header,footer{display:none}section{display:flex;height:98vh;break-after:page}section:last-of-type{break-after:auto}}
+</style><main>
+<header><span>TRACELOCK &nbsp; / &nbsp; SECURITY ENGINEERING</span><span id="page"></span></header>
+<section><h1>Trace<em>Lock</em></h1><h2>Can we trust the incident timeline?</h2><p>A local security logging prototype that filters sensitive data and checks stored history against signed evidence.</p></section>
+<section><h2>Three risks in one investigation</h2><article><b>Privacy</b> &nbsp; A login error can expose credentials.</article><article><b>Integrity</b> &nbsp; A database edit can change the account named in a record.</article><article><b>Completeness</b> &nbsp; A missing event can leave a plausible timeline.</article></section>
+<section><h2>From event to evidence</h2><article>01 &nbsp; Simulated services → FastAPI validation → collector time</article><article>02 &nbsp; Secret filtering → source checks → canonical JSON</article><article>03 &nbsp; SHA-256 hash chain → SQLite commit</article><article>04 &nbsp; Ed25519 signature → separate checkpoint archive</article></section>
+<section><h2>What anchors the history?</h2><p>Each record commits to the previous digest, the collector position and the sanitized event.</p><article><b>Signed checkpoint</b> &nbsp; Stream, version, algorithms, sequence, digest and time</article><p>The verifier uses the public key, rebuilds the chain from genesis and compares it with every retained signed head.</p></section>
+<section><h2>Investigate a warning</h2><img src="dashboard.png" alt="TraceLock overview with a verified chain, warnings and redactions"></section>
+<section><h2>Demonstrate a broken chain</h2><img src="simulation.png" alt="Tamper lab showing the first invalid link in an isolated copy"></section>
+<section><h2>Controlled evaluation</h2><article><b>12 / 12</b> &nbsp; Seeded changes located across three runs</article><article><b>100 / 100</b> &nbsp; Synthetic secrets masked across five formats</article><article><b>71–73 ms</b> &nbsp; Verification of 10,000 records and 20 checkpoints</article><p>Three runs of the same clean corpus produced zero false alerts. Local engine throughput was 7,598–8,068 events per second in batches of 100.</p></section>
+<section><h2>Where the guarantee ends</h2><p>An unsigned tail can disappear. A compromised source can lie. A sequence gap warrants investigation.</p><p>Keep the trusted public key and newest signed checkpoint independently. Protect the signing key.</p><h2><em>Verify the record.<br>Corroborate the incident.</em></h2></section>
+<footer><button id="prev">← Back</button><button id="next">Next →</button></footer></main>
+<script>
+let slides=[...document.querySelectorAll('section')],i=0
+function show(j){i=Math.max(0,Math.min(slides.length-1,j));slides.forEach((e,k)=>e.classList.toggle('active',i===k));document.querySelector('#page').textContent=(i+1)+' / '+slides.length;document.querySelector('#prev').disabled=i===0;document.querySelector('#next').disabled=i===slides.length-1}
+document.querySelector('#prev').onclick=()=>show(i-1)
+document.querySelector('#next').onclick=()=>show(i+1)
+onkeydown=e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)}
+show(0)
+</script></html>

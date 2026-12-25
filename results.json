@@ -1,0 +1,55 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "x86_64",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "crypto": "50.0.0",
+  "runs": [
+    {
+      "verify_ms": 72.02,
+      "checkpoints": 20,
+      "events_per_second": 7924.1,
+      "median_batch_ms": 4.99,
+      "p95_batch_ms": 62.75,
+      "false_alerts": 0,
+      "faults": {
+        "edit": 5000,
+        "delete": 5000,
+        "insert": 10001,
+        "truncate": 10000
+      }
+    },
+    {
+      "verify_ms": 72.68,
+      "checkpoints": 20,
+      "events_per_second": 8068.2,
+      "median_batch_ms": 4.73,
+      "p95_batch_ms": 55.94,
+      "false_alerts": 0,
+      "faults": {
+        "edit": 5000,
+        "delete": 5000,
+        "insert": 10001,
+        "truncate": 10000
+      }
+    },
+    {
+      "verify_ms": 71.48,
+      "checkpoints": 20,
+      "events_per_second": 7598.3,
+      "median_batch_ms": 5.18,
+      "p95_batch_ms": 58.64,
+      "false_alerts": 0,
+      "faults": {
+        "edit": 5000,
+        "delete": 5000,
+        "insert": 10001,
+        "truncate": 10000
+      }
+    }
+  ],
+  "secret_hits": 100,
+  "secret_total": 100,
+  "tamper_hits": 12,
+  "tamper_total": 12
+}

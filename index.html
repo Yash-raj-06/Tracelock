@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TraceLock • Evidence console</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e17;color:#eff4ff;font:14px Arial,sans-serif;--dim:#94a4ba;--line:#233044;--green:#43e2bd;--blue:#719fff;--orange:#ffbd66;--purple:#b094ff;--red:#ff808c}
+header{border-bottom:1px solid var(--line);background:#0d1420}
+.wrap{width:min(1320px,92%);margin:auto}.flex,nav,button,.brand,.label,.actions,.legend{display:flex;align-items:center;gap:10px}
+.flex{justify-content:space-between}header .wrap{height:72px}.brand{font-size:22px;font-weight:bold;letter-spacing:-.7px}.brand svg{width:34px;height:38px;color:var(--green)}
+svg{width:17px;height:17px;flex-shrink:0;vertical-align:middle}
+nav{height:100%;gap:24px}button,input,select{background:#151f2e;color:#e4ebf6;border:1px solid #2a394f;border-radius:8px;padding:0 15px;height:39px;font:600 13px Arial;cursor:pointer}
+button:hover,select:hover{background:#203044}button:disabled{opacity:.45;cursor:default}
+nav button{height:100%;background:none;border:none;border-radius:0;padding:0 4px;color:var(--dim);border-bottom:2px solid transparent}nav button.active{color:var(--green);border-color:currentColor}
+.primary{color:#062b26;background:var(--green);border:none}.primary:hover{background:#74f6d5}
+small,.muted,p{color:var(--dim);line-height:1.55}small{font-size:12px}p{margin:6px 0 0}h1{font-size:29px;letter-spacing:-.9px;margin:0}h2{font-size:17px;letter-spacing:-.3px;margin:0}
+#hero{margin:32px 0 25px}.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor}.live{font:13px Arial;color:var(--green)}.live .dot{box-shadow:0 0 10px #44eabb99;margin-right:4px}
+.grid{display:grid;gap:16px;margin-bottom:18px}#cards{grid-template-columns:repeat(4,1fr)}.panel{background:#101926;border:1px solid var(--line);border-radius:13px;min-width:0;padding:21px}
+.label{font-size:14px;color:#bfcbda;font-weight:500}.icon{display:inline-grid;place-items:center;width:32px;height:32px;background:color-mix(in srgb,currentColor 11%,transparent);border-radius:9px}
+.num{font-size:30px;font-weight:600;letter-spacing:-.8px;margin:12px 0 5px}.green{color:var(--green)}.red{color:var(--red)}.orange{color:var(--orange)}.blue{color:var(--blue)}.purple{color:var(--purple)}
+#graphs{grid-template-columns:1.95fr 1fr}.chart{width:100%;height:200px;display:block;margin-top:8px;overflow:visible}
+.legend{font-size:12px;color:#aab9cb}.ring{position:relative;width:146px;aspect-ratio:1;border-radius:50%;flex-shrink:0}.ring>div{position:absolute;inset:16px;background:#101926;display:grid;place-content:center;text-align:center;border-radius:50%;font-size:24px;font-weight:bold}
+#distribution{height:215px;display:flex;align-items:center;justify-content:space-evenly;gap:20px}.sources{flex:1;max-width:260px;max-height:190px;overflow:auto}.sources>div{padding:12px 0}.sources strong{font-size:13px}
+.table{padding:0;overflow:hidden}.pad{padding:19px 21px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:15px 20px;border-block:1px solid #202c3d;font-size:13px}th{background:#141e2d;text-transform:uppercase;font-size:11px;letter-spacing:.8px;color:#96a7bf}tbody tr{cursor:pointer;color:#d1dcec}tbody tr:hover{background:#192638}.mono,pre{font:12px monospace}
+.badge{border-radius:6px;font-size:12px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:color-mix(in srgb,currentColor 10%,transparent);text-transform:capitalize}
+.link{color:var(--green);border:none;background:none;padding:0 5px;height:30px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}input,select{font-weight:400;color-scheme:dark;max-width:100%}input{flex:1;min-width:155px;cursor:text}
+dialog{background:#111c2a;color:white;border:1px solid #354861;border-radius:15px;width:min(620px,94%);padding:24px}dialog::backdrop{background:#030912bb;backdrop-filter:blur(4px)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#090f19;color:#c2d4ea;padding:16px;border-radius:10px;line-height:1.65}
+[hidden]{display:none!important}footer{margin:22px 0 40px;color:var(--dim);font-size:12px}#alert{margin-bottom:16px;border-color:currentColor;overflow-wrap:anywhere}
+@media(max-width:1100px){#graphs{grid-template-columns:1.5fr 1fr}.ring{width:110px}.ring>div{inset:11px;font-size:20px}nav{gap:10px}.panel:not(.table){padding:15px}#distribution{gap:12px}.num{font-size:24px}}
+@media(max-width:900px){header .wrap{flex-wrap:wrap;height:auto;padding-top:15px}nav{order:3;width:100%;height:48px;overflow:auto;justify-content:space-between}nav button{white-space:nowrap}#cards{grid-template-columns:1fr 1fr}#graphs{grid-template-columns:1fr}#distribution{height:165px}#hero{flex-wrap:wrap;gap:16px}.ring{width:134px}}
+@media(max-width:580px){nav svg{display:none}nav{gap:4px}nav button{font-size:12px;padding:0 1px}.grid{gap:9px}.label{font-size:12px;gap:6px}.icon{width:24px;height:24px}.num{font-size:21px}.panel:not(.table){padding:12px}h1{font-size:25px}.pad{padding:14px}td,th{padding:13px}#hero{margin:21px 0}small{font-size:11px}.ring{width:106px}h2{font-size:16px}.legend{gap:6px}.actions{flex-wrap:wrap}}
+</style>
+<header><div class="wrap flex"><div class="brand"><svg viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M18 2 33 8v11Q32 31 18 38 4 31 3 19V8Z"/><path d="M8 19h5l3-7 4 14 3-7h5" stroke-linejoin="round"/></svg>TraceLock</div><nav></nav><div class="live" id="live">Connecting…</div></div></header>
+<main class="wrap">
+<div id="hero" class="flex"><div><h1></h1><p id="sub"></p></div><div class="actions"><button id="export"></button><button class="primary" id="verify"></button></div></div>
+<div hidden class="panel red" id="alert"></div>
+<section id="overview"><div id="cards" class="grid"></div>
+<div class="grid" id="graphs"><div class="panel"><div class="flex"><h2>Event activity</h2><select id="range" aria-label="Activity period" style="height:32px"><option value="24">Last 24 hours</option><option value="6">Last 6 hours</option><option value="1">Last hour</option></select></div><div id="plot"></div></div>
+<div class="panel"><div class="flex"><h2>Event sources</h2><span id="sourceCount" class="muted"></span></div><div id="distribution"></div></div></div></section>
+<section id="lab" hidden class="panel"><h2>Simulate a change</h2><p>Each test runs on a fresh in-memory copy. The original ledger and signed checkpoints stay intact.</p><div class="filters" id="modes"></div><div id="result" aria-live="polite"></div></section>
+<section id="list" class="panel table"><div class="pad"><div class="flex"><h2 id="heading"></h2><button class="link" id="more">View all events →</button></div>
+<div id="filters" hidden><div class="filters"><input id="search" placeholder="Search events, actors, IDs…" aria-label="Search"><select id="source" aria-label="Source"></select><select id="level" aria-label="Severity"><option value="">All severities</option><option>info</option><option>warning</option><option>error</option><option>critical</option><option>debug</option></select><select id="flag" aria-label="Finding"><option value="">All findings</option><option>Redacted</option><option>Consistency warning</option></select><input type="datetime-local" id="since" aria-label="Start UTC" title="From UTC"><input type="datetime-local" id="until" aria-label="End UTC" title="Through UTC"><button id="reset">Reset</button></div><small>Date filters use collector time in UTC</small></div></div>
+<div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+<div class="flex pad" id="paging"><small id="total"></small><div class="actions"><button id="prev">Previous</button><button id="next">Next</button></div></div></section>
+<footer class="flex"><span id="foot"></span><span>SHA-256 &nbsp; / &nbsp; Ed25519</span></footer></main>
+<dialog><div class="flex"><h2 id="title"></h2><button onclick="this.closest('dialog').close()">Close</button></div><div id="details"></div></dialog>
+<script>
+const $=s=>document.querySelector(s), el=id=>$('#'+id), fmt=n=>n.toLocaleString('en-US'), esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const paths=[
+'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+'M4 5h16M4 12h16M4 19h16M7 3v4M17 10v4M9 17v4',
+'M9 12l2 2 5-5M12 2l9 4v6q-1 7-9 10-8-3-9-10V6Z',
+'M9 3h6M10 3v6L3 20q0 1 2 1h14q2 0 2-1L14 9V3M7 15h10',
+'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+'M2 12h5l3-9 4 18 3-9h5',
+'M3 3l18 18M9 5q8-2 13 7l-3 4M6 6l-4 6q5 9 15 6M10 10a3 3 0 004 4',
+'M12 3L2 21h20ZM12 10v4M12 17v.2']
+const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'
+let state,tab=0,page=0,filtered=[],busy=false
+const tabs=['Overview','Event explorer','Checkpoints','Tamper lab']
+$('nav').innerHTML=tabs.map((t,i)=>'<button onclick="go('+i+')">'+icon(i)+t+'</button>').join('')
+el('export').innerHTML=icon(4)+'Export report'
+el('verify').innerHTML=icon(2)+'Verify chain'
+function go(i){tab=i;page=0;render();window.scrollTo(0,0)}
+const colors=['#41dfbe','#769aff','#b093ff','#ffd075','#ec879f']
+const names={'auth-service':'Authentication','admin-console':'Admin',database:'Database'}
+const nameOf=s=>esc(Object.hasOwn(names,s)?names[s]:s)
+const dot=c=>'<i class="dot" style="color:'+c+'"></i>'
+const badge=(s,c)=>'<span class="badge '+c+'">'+dot('currentColor')+esc(s)+'</span>'
+const time=t=>t?.replace('T',' ').slice(0,19)??'—'
+function graph(){
+ const hours=+el('range').value,end=Date.parse(state.report.verified_at),span=hours*3600000,bins=Array(48).fill(0)
+ for(const r of state.rows){const i=Math.floor((Date.parse(r.observed_timestamp)-end+span)*48/span);if(i>=0&&i<48)bins[i]++}
+ const max=Math.max(4,Math.ceil(Math.max(...bins)/4)*4),w=Math.max(270,el('plot').clientWidth),x=i=>32+i*(w-52)/47,y=n=>161-n*142/max
+ let s='<svg class="chart" viewBox="0 0 '+w+' 200" role="img" aria-label="Event counts by collector time"><defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#36dfbc" stop-opacity=".34"/><stop offset="1" stop-color="#36dfbc" stop-opacity=".015"/></linearGradient></defs>'
+ for(let i=0;i<=4;i++){let v=i*max/4;s+='<path stroke="#2a394b" stroke-dasharray="4 4" d="M32 '+y(v)+'H'+(w-18)+'"/><text fill="#91a3ba" font-size="11" x="0" y="'+(y(v)+4)+'">'+v+'</text>'}
+ const tick=i=>new Date(end-span+span*i/48).toISOString().slice(11,16)
+ for(let i=0;i<=48;i+=w<480?12:8)s+='<text text-anchor="middle" x="'+x(i*47/48)+'" y="188" font-size="11" fill="#91a3ba">'+tick(i)+'</text>'
+ let d='M'+x(0)+' '+y(bins[0])
+ bins.slice(1).forEach((n,i)=>{let m=(x(i)+x(i+1))/2;d+=' C'+m+' '+y(bins[i])+' '+m+' '+y(n)+' '+x(i+1)+' '+y(n)})
+ s+='<path fill="url(#fill)" d="'+d+' V161 H32Z"/><path d="'+d+'" stroke="#43e2bd" stroke-width="2.7" fill="none"/>'
+ bins.forEach((n,i)=>s+='<circle cx="'+x(i)+'" cy="'+y(n)+'" r="'+(i===47?4:0)+'" fill="#43e2bd"/><rect x="'+(x(i)-w/96)+'" width="'+w/48+'" y="0" height="165" fill="transparent" onmouseover="this.style.fill=\' #ffffff0a\'" onmouseout="this.style.fill=\'transparent\'"><title>'+tick(i)+' – '+tick(i+1)+' UTC • '+n+' events</title></rect>')
+ el('plot').innerHTML=s+'</svg>'
+}
+function overview(){
+ let {rows,report:r,health:h}=state, totals=new Map(), red=0,warnings=0
+ for(const row of rows){
+  totals.set(row.source_id,(totals.get(row.source_id)||0)+1)
+  red+=Object.values(row.redactions).reduce((a,b)=>a+b,0)
+  warnings+=row.warnings.length
+ }
+ let stale=h.sources.filter(s=>s.stale).length
+ el('cards').innerHTML=[
+ ['Chain integrity',r.status,r.failure?'Review verification details':'Checkpoint #'+fmt(r.anchored),2,r.failure?'red':r.status==='Verified'?'green':'orange'],
+ ['Total events',fmt(r.count),totals.size+' sources monitored',5,'blue'],
+ ['Redactions',fmt(red),'Sensitive matches masked',6,'purple'],
+ ['Warnings',fmt(warnings+stale),warnings+' consistency · '+stale+' stale sources',7,'orange']
+ ].map(([label,n,note,i,c])=>'<div class="panel"><div class="label"><span class="icon '+c+'">'+icon(i)+'</span>'+label+'</div><div class="num '+(i===2?c:'')+'">'+n+'</div><small>'+note+'</small></div>').join('')
+ graph()
+ let stops=[],legend='',a=0
+ Array.from(totals).sort((a,b)=>b[1]-a[1]).forEach(([src,n],i)=>{
+ let b=a+n/rows.length*100,c=colors[i%colors.length]
+ stops.push(c+' '+a+'% '+Math.max(a,b-.6)+'%','#101926 '+Math.max(a,b-.6)+'% '+b+'%')
+ legend+='<div class="flex"><span class="legend">'+dot(c)+nameOf(src)+'</span><strong>'+fmt(n)+'</strong></div>';a=b
+ })
+ el('distribution').innerHTML='<div class="ring" style="background:conic-gradient('+(stops.join(',')||'#263245,#263245')+')"><div>'+fmt(rows.length)+'<small>Events</small></div></div><div class="sources">'+(legend||'No events')+'</div>'
+ el('sourceCount').textContent=totals.size+' sources'
+}
+function render(){
+ if(!state)return
+ let {report:r,health:h}=state
+ document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',tab===i))
+ $('h1').textContent=tab?tabs[tab]:'Security overview'
+ el('sub').textContent=['Monitor log integrity, privacy and source activity.','Inspect redacted records in collector order.','Review external Ed25519 signatures and signed chain heads.','Test how the verifier responds to altered evidence.'][tab]
+ el('overview').hidden=tab!==0;el('lab').hidden=tab!==3;el('list').hidden=tab===3
+ el('filters').hidden=tab!==1;el('more').hidden=tab!==0;el('paging').hidden=!tab
+ el('heading').textContent=['Recent events','Event timeline','Signed checkpoints'][tab]||''
+ el('foot').textContent=(state.demo?'Synthetic demo':'Local ledger')+' · Updated '+time(r.verified_at).slice(11)+' UTC'
+ let alerts=[r.failure?.reason,r.count>r.anchored&&!r.failure?(r.count-r.anchored)+' events after the last checkpoint are unverified.':'',h.writable?'':'Collector writes paused',...h.sources.filter(s=>s.stale).map(s=>'Silent source '+s.source)]
+ el('alert').textContent=alerts.filter(Boolean).join(' • ');el('alert').hidden=!el('alert').textContent
+ el('alert').className='panel '+(r.failure?'red':'orange')
+ if(tab===0)overview()
+ if(tab!==3)table()
+}
+function table(){
+ const val=id=>el(id).value
+ const check=tab===2
+ filtered=check?[...state.report.checks].reverse():!tab?state.rows.slice(0,6):state.rows.filter(r=>
+ (!val('source')||r.source_id===val('source'))&&(!val('level')||r.severity===val('level'))&&
+ (!val('flag')||(val('flag')==='Redacted'?Object.keys(r.redactions).length:r.warnings.length))&&
+ (!val('since')||r.observed_timestamp>=val('since'))&&(!val('until')||r.observed_timestamp.slice(0,16)<=val('until'))&&
+ JSON.stringify(r).toLowerCase().includes(val('search').toLowerCase()))
+ const columns=check?['Sequence','Signed at (UTC)','Chain head','Signature','']:['Seq','Observed (UTC)','Source','Action','Actor','Severity','Findings','']
+ $('thead').innerHTML='<tr>'+columns.map(c=>'<th>'+c+'</th>').join('')+'</tr>'
+ page=Math.min(page,Math.max(0,Math.ceil(filtered.length/15)-1))
+ const start=page*15
+ $('tbody').innerHTML=filtered.slice(start,start+15).map((r,i)=>{
+ const cells=check?[esc(r.last_sequence??'—'),esc(time(r.checkpoint_time)),esc(r.last_hash?.slice(0,28)??'—')+'…',r.valid?badge('Valid','green'):badge('Invalid','red')]:
+ ['<span class="mono muted">#'+r.seq+'</span>','<span class="mono">'+esc(time(r.observed_timestamp))+'</span>',nameOf(r.source_id),'<span class="mono">'+esc(r.action)+'</span>',esc(r.actor),badge(r.severity,r.severity==='info'?'blue':r.severity==='warning'?'orange':'red'),(r.warnings.length?badge('Warning','orange'):'')+(Object.keys(r.redactions).length?badge('Redacted','purple'):'')||'<span class="muted">—</span>']
+ return '<tr tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="inspect('+(start+i)+')">'+cells.map(v=>'<td>'+v+'</td>').join('')+'<td class="muted">›</td></tr>'
+ }).join('')||'<tr><td colspan="8">No matching records</td></tr>'
+ el('prev').disabled=!page;el('next').disabled=start+15>=filtered.length
+ el('total').textContent=filtered.length?(start+1)+'–'+Math.min(start+15,filtered.length)+' of '+fmt(filtered.length):'0 records'
+}
+const json=obj=>'<pre>'+esc(JSON.stringify(obj,null,2))+'</pre>'
+function modal(title,content){el('title').textContent=title;el('details').innerHTML=content;$('dialog').showModal()}
+function inspect(i){let r=filtered[i];modal(tab===2?'Checkpoint details':'Event #'+r.seq,json(r))}
+function summary(r){
+ return '<h2 style="margin-top:20px" class="'+(r.failure?'red':r.status==='Verified'?'green':'orange')+'">'+esc(r.status)+'</h2><p>'+fmt(r.count)+' records · Latest signed sequence #'+fmt(r.anchored)+' · '+r.ms+' ms</p>'+
+ (r.failure?'<p>First failure '+(r.failure.seq?'at #'+r.failure.seq:'in trust material')+'</p>'+json(r.failure):'<p>'+ (r.status==='Verified'?'The recomputed chain matches all retained signed checkpoints.':(r.count-r.anchored)+' records lack checkpoint coverage.')+'</p>')
+}
+async function api(path,method='GET'){
+ const res=await fetch('/api/v1/'+path,{method})
+ if(!res.ok)throw Error('Request failed ('+res.status+')')
+ return res.json()
+}
+async function refresh(){
+ if(busy)return
+ busy=true
+ try{
+ state=await api('snapshot')
+ el('live').innerHTML=dot('currentColor')+(state.health.writable?' Collector online':' Read only')
+ const src=el('source'),old=src.value,options='<option value="">All sources</option>'+state.health.sources.map(s=>'<option value="'+esc(s.source)+'">'+nameOf(s.source)+'</option>').join('')
+ if(src.innerHTML!==options){src.innerHTML=options;src.value=old||''}
+ render()
+ }catch(e){el('live').textContent='Update failed';console.error(e)}finally{busy=false}
+}
+el('verify').onclick=async()=>{try{const r=await api('verify','POST');modal('Chain verification',summary(r)+'<p>'+r.checks.length+' checkpoint files · '+time(r.verified_at)+' UTC</p>');await refresh()}catch{modal('Verification unavailable','Check the collector connection.')}}
+el('export').onclick=()=>{
+ if(!state)return
+ const blob=new Blob([JSON.stringify({...state,rows:tab===1?filtered:state.rows,scope:tab===1?'Filtered rows, full ledger verification':'Full ledger'},null,2)],{type:'application/json'})
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='TraceLock-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+for(const [mode,label] of Object.entries({edit:'Modify event',delete:'Delete record',truncate:'Truncate tail',insert:'Insert record'})){
+ const b=document.createElement('button');b.textContent=label
+ b.onclick=async()=>{try{let r=await api('simulate/'+mode,'POST');el('result').innerHTML='<hr style="border:1px solid #233044"><p>Simulation · '+label+'</p>'+summary(r)+'<p>Copy discarded. Original status at last refresh · '+esc(state.report.status)+'</p>'}catch{el('result').textContent='Simulation unavailable. Check that the collector has events.'}}
+ el('modes').append(b)
+}
+el('more').onclick=()=>go(1)
+el('range').onchange=graph
+el('filters').oninput=()=>{page=0;table()}
+el('reset').onclick=()=>{document.querySelectorAll('#filters input,#filters select').forEach(e=>e.value='');page=0;table()}
+el('prev').onclick=()=>{page--;table()};el('next').onclick=()=>{page++;table()}
+window.onresize=()=>{if(!tab&&state)graph()}
+refresh();setInterval(()=>{if(!document.hidden&&!$('dialog').open)refresh()},5000)
+</script></html>
